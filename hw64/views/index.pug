@@ -1,0 +1,56 @@
+doctype html
+html(lang="uk")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title Головна сторінка — Passport Auth
+    link(rel="icon" type="image/x-icon" href="/favicon.ico")
+    link(rel="stylesheet" href="/style.css")
+  body(class=theme)
+    .container
+      .card
+        .header
+          div
+            span.badge Express + Passport.js
+            h1 Авторизація та сесії
+          form.theme-controls(action="/set-theme" method="POST")
+            button.btn-outline(type="submit" name="theme" value="light") ☀️
+            button.btn-outline(type="submit" name="theme" value="dark") 🌙
+        p Поточна тема оформлення: <strong>#{theme}</strong>. Доступно: локальний вхід, Google OAuth та відновлення пароля.
+        a.btn.btn-outline(href="/protected") Перейти до захищеного маршруту (/protected) →
+
+      if error
+        .alert #{error}
+
+      if message
+        .success-box
+          p(style="color: inherit; margin-bottom: 6px;") #{message}
+          if resetLink
+            a(href=resetLink) Перейти за посиланням для зміни пароля →
+
+      .grid-2
+        .card
+          h2 Реєстрація
+          form(action="/register" method="POST")
+            .form-group
+              input(type="email" name="email" placeholder="Електронна пошта (Email)" required)
+            .form-group
+              input(type="password" name="password" placeholder="Пароль" required)
+            button.btn-primary(type="submit") Створити акаунт
+
+        .card
+          h2 Вхід
+          form(action="/login" method="POST")
+            .form-group
+              input(type="email" name="email" placeholder="Електронна пошта (Email)" required)
+            .form-group
+              input(type="password" name="password" placeholder="Пароль" required)
+            button.btn-primary(type="submit") Увійти
+          .divider або
+          a.btn.btn-google(href="/auth/google") Увійти через Google
+
+      .card
+        h2 Відновлення забутого пароля
+        form(action="/forgot-password" method="POST" style="display: flex; gap: 12px;")
+          input(type="email" name="email" placeholder="Введіть ваш Email для скидання пароля" required)
+          button.btn-outline(type="submit" style="white-space: nowrap;") Надіслати лист

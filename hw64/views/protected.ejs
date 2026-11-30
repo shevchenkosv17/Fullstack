@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Захищена сторінка — Passport</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="<%= theme %>">
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <div>
+          <span class="badge">Маршрут /protected</span>
+          <h1>Захищений кабінет</h1>
+        </div>
+        <form class="theme-controls" action="/set-theme" method="POST">
+          <input type="hidden" name="redirectTo" value="/protected">
+          <button class="btn-outline" type="submit" name="theme" value="light">☀️</button>
+          <button class="btn-outline" type="submit" name="theme" value="dark">🌙</button>
+        </form>
+      </div>
+
+      <p>Доступ перевірено через Passport.js та express-session (httpOnly cookie).</p>
+
+      <div class="info-box">
+        <div class="info-row">
+          <span>Email користувача:</span>
+          <strong><%= user.email %></strong>
+        </div>
+        <div class="info-row">
+          <span>ID користувача:</span>
+          <strong><%= user.id %></strong>
+        </div>
+        <div class="info-row">
+          <span>ID сесії:</span>
+          <strong><%= sessionId %></strong>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-outline" href="/">← Повернутися на головну</a>
+        <form action="/logout" method="POST">
+          <button class="btn-danger" type="submit">Вийти з акаунту</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
