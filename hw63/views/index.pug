@@ -1,0 +1,42 @@
+doctype html
+html(lang="uk")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title Головна сторінка
+    link(rel="icon" type="image/x-icon" href="/favicon.ico")
+    link(rel="stylesheet" href="/style.css")
+  body(class=theme)
+    .container
+      .card
+        .header
+          div
+            span.badge Шаблон PUG
+            h1 Вітаємо на сайті
+          form.theme-controls(action="/set-theme" method="POST")
+            button.btn-outline(type="submit" name="theme" value="light") ☀️
+            button.btn-outline(type="submit" name="theme" value="dark") 🌙
+        p Поточна тема оформлення: <strong>#{theme}</strong>. Налаштування зберігаються у Cookies.
+        a.btn.btn-outline(href="/profile") Перейти до захищеного профілю →
+
+      if error
+        .alert #{error}
+
+      .grid-2
+        .card
+          h2 Реєстрація
+          form(action="/register" method="POST")
+            .form-group
+              input(type="text" name="username" placeholder="Ім'я користувача" required)
+            .form-group
+              input(type="password" name="password" placeholder="Пароль" required)
+            button.btn-primary(type="submit") Створити акаунт
+
+        .card
+          h2 Вхід
+          form(action="/login" method="POST")
+            .form-group
+              input(type="text" name="username" placeholder="Ім'я користувача" required)
+            .form-group
+              input(type="password" name="password" placeholder="Пароль" required)
+            button.btn-primary(type="submit") Увійти

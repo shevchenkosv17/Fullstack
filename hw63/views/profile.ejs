@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Особистий кабінет</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="<%= theme %>">
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <div>
+          <span class="badge">Шаблон EJS</span>
+          <h1>Особистий кабінет</h1>
+        </div>
+        <form class="theme-controls" action="/set-theme" method="POST">
+          <input type="hidden" name="redirectTo" value="/profile">
+          <button class="btn-outline" type="submit" name="theme" value="light">☀️</button>
+          <button class="btn-outline" type="submit" name="theme" value="dark">🌙</button>
+        </form>
+      </div>
+
+      <p>Ця сторінка захищена JWT-мідлваром, а токен зберігається в httpOnly cookie.</p>
+
+      <div class="info-box">
+        <div class="info-row">
+          <span>Користувач:</span>
+          <strong><%= user.username %></strong>
+        </div>
+        <div class="info-row">
+          <span>ID акаунту:</span>
+          <strong><%= user.id %></strong>
+        </div>
+        <div class="info-row">
+          <span>Активна тема:</span>
+          <strong><%= theme %></strong>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-outline" href="/">← Повернутися на головну</a>
+        <form action="/logout" method="POST">
+          <button class="btn-danger" type="submit">Вийти з акаунту</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
