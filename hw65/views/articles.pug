@@ -1,0 +1,36 @@
+doctype html
+html(lang="uk")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title Дані з MongoDB Atlas
+    link(rel="icon" type="image/x-icon" href="/favicon.ico")
+    link(rel="stylesheet" href="/style.css")
+  body(class=theme)
+    .container
+      .card
+        .header
+          div
+            span.badge MongoDB Atlas • Read Operation
+            h1 Статті з бази даних
+          form.theme-controls(action="/set-theme" method="POST")
+            input(type="hidden" name="redirectTo" value="/articles")
+            button.btn-outline(type="submit" name="theme" value="light") ☀️
+            button.btn-outline(type="submit" name="theme" value="dark") 🌙
+        p Знайдено записів у колекції: <strong>#{articles.length}</strong>
+        div(style="display: flex; gap: 10px;")
+          a.btn.btn-outline(href="/") ← На головну
+          if user
+            a.btn.btn-outline(href="/protected") Особистий кабінет →
+
+      if articles.length === 0
+        .card
+          p У базі даних поки немає жодного запису.
+      else
+        each article in articles
+          .card
+            .header(style="margin-bottom: 10px;")
+              span.badge #{article.category}
+              span(style="font-size: 0.85rem; color: var(--muted);") Автор: #{article.author}
+            h2(style="margin-bottom: 8px;") #{article.title}
+            p(style="margin-bottom: 0;") #{article.content}

@@ -1,0 +1,206 @@
+import 'dotenv/config';
+import express from 'express';
+import session from 'express-session';
+import passport from 'passport';
+import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { configurePassport } from './config/passport.js';
+import { ensureAuthenticated } from './middleware/authMiddleware.js';
+import { User } from './models/User.js';
+import { Article } from './models/Article.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+const seedInitialArticles = async () => {
+  const count = await Article.countDocuments();
+  if (count === 0) {
+    await Article.insertMany([
+      {
+        title: 'Інтеграція MongoDB Atlas із Express.js',
+        category: 'Бази даних',
+        content: 'Дані успішно завантажено з хмарного кластера MongoDB Atlas за допомогою Mongoose ODM.',
+        author: 'Система',
+      },
+      {
+        title: 'Автентифікація користувачів через Passport.js',
+        category: 'Безпека',
+        content: 'Облікові записи та сесії зберігаються надійно, а паролі хешуються алгоритмом bcrypt.',
+        author: 'Сергій',
+      },
+      {
+        title: 'Архітектура MVC у застосунках Node.js',
+        category: 'Архітектура',
+        content: 'Розділення моделей даних, маршрутів та шаблонів PUG і EJS робить код чистим і масштабованим.',
+        author: 'Викладач',
+      },
+    ]);
+  }
+};
+
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(async () => {
+    console.log('Успішне підключення до MongoDB Atlas');
+    await seedInitialArticles();
+  })
+  .catch((err) => {
+    console.error('Помилка підключення до MongoDB Atlas:', err.message);
+  });
+
+configurePassport(passport);
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.set('trust proxy', 1);
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'super_secret_session_key_hw65',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 24 * 60 * 60 * 1000,
+    },
+  })
+);
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+app.set('views', path.join(__dirname, 'views'));
+app.set('view engine', 'pug');
+
+app.get('/', (req, res) => {
+  const theme = req.session.theme || 'light';
+  const error = req.session.error || null;
+  delete req.session.error;
+  res.render('index', { theme, error, user: req.user || null });
+});
+
+app.post('/set-theme', (req, res) => {
+  const { theme, redirectTo } = req.body;
+  req.session.theme = theme === 'dark' ? 'dark' : 'light';
+  res.redirect(redirectTo || '/');
+});
+
+app.post('/register', async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      req.session.error = 'Введіть email та пароль';
+      return res.redirect('/');
+    }
+
+    const normalizedEmail = email.toLowerCase();
+    const existingUser = await User.findOne({ email: normalizedEmail });
+
+    if (existingUser) {
+      req.session.error = 'Користувач із таким email вже існує';
+      return res.redirect('/');
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const newUser = await User.create({
+      email: normalizedEmail,
+      password: hashedPassword,
+    });
+
+    req.login(newUser, (err) => {
+      if (err) {
+        return next(err);
+      }
+      return res.redirect('/protected');
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post('/login', (req, res, next) => {
+  passport.authenticate('local', (err, user, info) => {
+    if (err) {
+      return next(err);
+    }
+    if (!user) {
+      req.session.error = info?.message || 'Невірний email або пароль';
+      return res.redirect('/');
+    }
+    req.login(user, (loginErr) => {
+      if (loginErr) {
+        return next(loginErr);
+      }
+      return res.redirect('/protected');
+    });
+  })(req, res, next);
+});
+
+app.get('/auth/google', (req, res, next) => {
+  if (
+    !process.env.GOOGLE_CLIENT_ID ||
+    !process.env.GOOGLE_CLIENT_SECRET ||
+    process.env.GOOGLE_CLIENT_ID === 'your_google_client_id'
+  ) {
+    req.session.error = 'Google OAuth не налаштовано у файлі .env';
+    return res.redirect('/');
+  }
+  passport.authenticate('google', { scope: ['profile', 'email'] })(req, res, next);
+});
+
+app.get('/auth/google/callback', (req, res, next) => {
+  passport.authenticate('google', { failureRedirect: '/' })(req, res, () => {
+    res.redirect('/protected');
+  });
+});
+
+app.post('/logout', (req, res, next) => {
+  req.logout((err) => {
+    if (err) {
+      return next(err);
+    }
+    req.session.destroy(() => {
+      res.clearCookie('connect.sid');
+      res.redirect('/');
+    });
+  });
+});
+
+app.get('/articles', async (req, res, next) => {
+  try {
+    const theme = req.session.theme || 'light';
+    const articles = await Article.find().sort({ createdAt: -1 }).lean();
+    res.render('articles', { articles, theme, user: req.user || null });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get('/protected', ensureAuthenticated, async (req, res, next) => {
+  try {
+    const theme = req.session.theme || 'light';
+    const usersCount = await User.countDocuments();
+    const articlesCount = await Article.countDocuments();
+    res.render('protected.ejs', {
+      user: req.user,
+      theme,
+      sessionId: req.sessionID,
+      usersCount,
+      articlesCount,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Сервер запущено на http://localhost:${PORT}`);
+});
