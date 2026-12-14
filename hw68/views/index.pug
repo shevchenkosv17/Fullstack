@@ -1,0 +1,46 @@
+doctype html
+html(lang="uk")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title Головна — Express + MongoDB Atlas
+    link(rel="icon" type="image/x-icon" href="/favicon.ico")
+    link(rel="stylesheet" href="/style.css")
+  body(class=theme)
+    .container
+      .card
+        .header
+          div
+            span.badge Express + Passport + MongoDB Atlas
+            h1 Сервер із базою даних
+          form.theme-controls(action="/set-theme" method="POST")
+            button.btn-outline(type="submit" name="theme" value="light") ☀️
+            button.btn-outline(type="submit" name="theme" value="dark") 🌙
+        p Підключено хмарну базу даних MongoDB Atlas через Mongoose.
+        div(style="display: flex; gap: 10px; flex-wrap: wrap;")
+          a.btn.btn-primary(href="/articles" style="width: auto;") Переглянути дані з MongoDB (/articles) →
+          a.btn.btn-outline(href="/protected") Захищений кабінет (/protected)
+
+      if error
+        .alert #{error}
+
+      .grid-2
+        .card
+          h2 Реєстрація
+          form(action="/register" method="POST")
+            .form-group
+              input(type="email" name="email" placeholder="Електронна пошта (Email)" required)
+            .form-group
+              input(type="password" name="password" placeholder="Пароль" required)
+            button.btn-primary(type="submit") Створити акаунт
+
+        .card
+          h2 Вхід
+          form(action="/login" method="POST")
+            .form-group
+              input(type="email" name="email" placeholder="Електронна пошта (Email)" required)
+            .form-group
+              input(type="password" name="password" placeholder="Пароль" required)
+            button.btn-primary(type="submit") Увійти
+          .divider або
+          a.btn.btn-google(href="/auth/google") Увійти через Google
