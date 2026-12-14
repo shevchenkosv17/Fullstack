@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Захищений кабінет — MongoDB Atlas</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="<%= theme %>">
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <div>
+          <span class="badge">MongoDB Atlas + Passport</span>
+          <h1>Захищений кабінет</h1>
+        </div>
+        <form class="theme-controls" action="/set-theme" method="POST">
+          <input type="hidden" name="redirectTo" value="/protected">
+          <button class="btn-outline" type="submit" name="theme" value="light">☀️</button>
+          <button class="btn-outline" type="submit" name="theme" value="dark">🌙</button>
+        </form>
+      </div>
+
+      <p>Ваш профіль завантажено з колекції users у MongoDB Atlas.</p>
+
+      <div class="info-box">
+        <div class="info-row">
+          <span>Email користувача:</span>
+          <strong><%= user.email %></strong>
+        </div>
+        <div class="info-row">
+          <span>MongoDB ID:</span>
+          <strong><%= user._id %></strong>
+        </div>
+        <div class="info-row">
+          <span>Користувачів у базі:</span>
+          <strong><%= usersCount %></strong>
+        </div>
+        <div class="info-row">
+          <span>Записів у колекції articles:</span>
+          <strong><%= articlesCount %></strong>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="/articles">Переглянути дані з MongoDB (/articles) →</a>
+        <a class="btn btn-outline" href="/">← Повернутися на головну</a>
+        <form action="/logout" method="POST">
+          <button class="btn-danger" type="submit">Вийти з акаунту</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
